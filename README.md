@@ -1,0 +1,3 @@
+# Proyecto de clases sobre Django
+
+Hicimos cosas ...
