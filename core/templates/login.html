@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Gamer</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 👇 CAMBIO -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="overlay">
+    <div id="loginCard" class="card">
+
+        <h2 id="loginTitle">🎮 Tienda Videojuegos</h2>
+
+        <!-- 👇 CAMBIO CLAVE -->
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Usuario</label>
+                <input type="text" name="usuario" class="form-control" placeholder="Ingresa tu usuario">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="clave" class="form-control" placeholder="Ingresa tu contraseña">
+            </div>
+
+            <!-- 👇 ERROR DESDE DJANGO -->
+            {% if error %}
+                <div class="mensaje-fallido mt-2">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary w-100 mt-3">
+                Iniciar Sesión
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Toastify -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+<!-- 👇 TOAST DESDE DJANGO -->
+{% if success %}
+<script>
+Toastify({
+    text: "{{ success }}",
+    duration: 3000,
+    style: {
+        background: "linear-gradient(135deg, rgba(0,255,255,0.2), rgba(0,0,0,0.9))",
+        color: "#00ffff"
+    }
+}).showToast();
+</script>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+ {% extends 'base.html'%}
+
+{% block content %}
+    <div class="d-flex justify-content-center mt-5">
+        <div class="card p-4" style="width: 100%; max-width: 500px; background: rgba(20,20,20,0.7); border: 1px solid rgba(0,255,255,0.2); border-radius: 15px;">
+        
+            <h4 class="mb-3 text-center" style="color:#00ffff;">🎮 Vender videojuego</h4>
+        
+            <div class="alert alert-warning text-dark fw-bold text-center alert-pulse">
+                ⚠️ ¡Lea atentamente! <br>
+                Precio será el <b>85%</b> del valor de mercado
+            </div>
+        
+            <!-- 🔥 FORM DJANGO -->
+            <form method="POST">
+                {% csrf_token %}
+            
+                <input type="text" name="nombre" class="form-control mb-3" placeholder="Nombre del juego" required>
+            
+                <div class="row">
+                    <div class="col-md-6">
+                        <input type="number" name="anio" class="form-control mb-3" placeholder="Año" required>
+                    </div>
+                
+                    <div class="col-md-6">
+                        <input type="text" name="genero" class="form-control mb-3" placeholder="Género" required>
+                    </div>
+                </div>
+            
+                <input type="text" name="plataforma" class="form-control mb-3" placeholder="Plataforma" required>
+            
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="online">
+                    <label class="form-check-label">
+                        ¿Tiene modo online?
+                    </label>
+                </div>
+            
+                <button class="btn w-100" style="background:#00ffff; color:black;">
+                    Enviar
+                </button>
+            </form>
+        
+            <!-- 🔥 MENSAJE -->
+            {% if success %}
+                <div class="mensaje-exitoso mt-3">
+                    {{ success }}
+                </div>
+            {% endif %}
+            
+        </div>
+    </div>
+{% endblock content %}
