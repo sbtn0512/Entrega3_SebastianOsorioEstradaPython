@@ -1,24 +1,28 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Usuario, Videojuego
 from django.contrib import messages
+from .forms import CrearJuegoForm, UsuarioForm
+from collections import defaultdict
+from django.db.models import Sum, F
+
 
 opciones = {
     "cliente": [
         {"titulo": "Vender Juego", "icono": "🎯", "url": "core:vender"},
         {"titulo": "Revisar Mis Ventas", "icono": "🛒", "url": "core:ventas"},
         {"titulo": "Alquilar Juego", "icono": "👤", "url": "core:alquilar"},
-        {"titulo": "Comprar Juego", "icono": "📞", "url": "core:comprar"}]
-    # ],
-    # "vendedor": [
-    #     {"titulo": "Aprobar Juegos", "icono": "💰", "url": "core:aprobar"},
-    #     {"titulo": "Añadir Inventario", "icono": "📦", "url": "core:crear"},
-    #     {"titulo": "Ver Inventario", "icono": "📦", "url": "core:inventario"}
-    # ],
-    # "admin": [
-    #     {"titulo": "Usuarios", "icono": "👥", "url": "core:usuarios"},
+        {"titulo": "Comprar Juego", "icono": "📞", "url": "core:comprar"}
+     ],
+     "vendedor": [
+        {"titulo": "Aprobar Juegos", "icono": "💰", "url": "core:aprobar"},
+        {"titulo": "Añadir Inventario", "icono": "📦", "url": "core:crear"},
+        {"titulo": "Ver Inventario", "icono": "📦", "url": "core:estadisticas"}
+     ],
+     "admin": [
+         {"titulo": "Usuarios", "icono": "👥", "url": "core:listar_usuarios"},
     #     {"titulo": "Reportes", "icono": "📊", "url": "core:reportes"},
     #     {"titulo": "Configuración", "icono": "⚙️", "url": "core:configuracion"}
-    # ]
+     ]
 }
 
 def login_view(request):
@@ -265,10 +269,267 @@ def aceptar_venta_juego(request, juego_id):
     return redirect("core:comprar")
 
 def aprobar_juegos(request):
-    return render(request, "aprobar.html")
+
+    usuario_session = request.session.get("usuario")
+    rol = request.session.get("rol")
+
+    user = Usuario.objects.get(usuario=usuario_session)
+
+    juegos = Videojuego.objects.filter(ingreso_sistema=False)
+
+    return render(request, "aprobar.html", {
+        "juegos": juegos,
+        "usuario": user.usuario,
+        "rol": rol,
+        "opciones": opciones.get(rol, [])
+    })
+    
+def aprobar_juego(request, juego_id):    
+
+    juego = get_object_or_404(Videojuego, id=juego_id)
+
+    if request.method == "POST":
+
+        precio = request.POST.get("precio")
+        precio = int(precio.replace(".", ""))
+
+        try:
+            precio = float(precio)
+
+            if precio <= 0:
+                messages.error(request, "⚠️ Precio inválido")
+                return redirect("core:aprobar")
+
+            juego.precio = precio
+            juego.ingreso_sistema = True
+            juego.save()
+
+            messages.success(request, "✅ Juego aprobado correctamente")
+
+        except:
+            messages.error(request, "❌ Error al aprobar juego")
+
+    return redirect("core:aprobar")
 
 def crear_juego(request):
-    return render(request, "crear.html")
 
-def ver_inventario(request):
-    return render(request, "inventario.html")
+    usuario_session = request.session.get("usuario")
+    rol = request.session.get("rol")
+
+    user = Usuario.objects.get(usuario=usuario_session)
+
+    if request.method == "POST":
+
+        data = request.POST.copy()
+
+        precio = data.get("precio", "")
+        precio = precio.replace("$", "")
+        precio = precio.replace(".", "")
+        precio = precio.replace(" ", "")
+
+        data["precio"] = precio
+
+        form = CrearJuegoForm(data)
+
+        if form.is_valid():
+
+            juego = form.save(commit=False)
+
+            juego.nombre = juego.nombre.lower()
+
+            juego.ingreso_sistema = True
+
+            juego.save()
+            messages.success(
+                request,
+                "✅ Videojuego creado correctamente"
+            )
+
+            return redirect("core:crear")
+
+    else:
+        form = CrearJuegoForm()
+
+    return render(request, "crear.html", {
+        "form": form,
+        "usuario": user.usuario,
+        "rol": rol,
+        "opciones": opciones.get(rol, [])
+    })
+
+def estadisticas(request):
+
+    usuario_session = request.session.get("usuario")
+    user = Usuario.objects.get(usuario=usuario_session)
+    rol = request.session.get("rol")
+
+    juegos = Videojuego.objects.all()
+
+    # 📊 métricas
+    total_juegos = juegos.count()
+
+    total_stock = juegos.aggregate(
+        total=Sum("existencias")
+    )["total"] or 0
+
+    valor_inventario = sum(
+        juego.precio * juego.existencias
+        for juego in juegos
+    )
+
+    juegos_online = juegos.filter(
+        cuenta_online=True
+    ).count()
+
+    juegos_offline = total_juegos - juegos_online
+
+    # 🎮 agrupar por género
+    generos = defaultdict(list)
+
+    for juego in juegos:
+        generos[juego.genero].append(juego)
+
+    return render(request, "estadisticas.html", {
+
+        "usuario": user.usuario,
+        "rol": rol,
+        "opciones": opciones.get(rol, []),
+
+        "total_juegos": total_juegos,
+        "total_stock": total_stock,
+        "valor_inventario": valor_inventario,
+        "juegos_online": juegos_online,
+        "juegos_offline": juegos_offline,
+        "generos": dict(generos),
+    })
+
+def acerca_de_mi(request):
+
+    usuario_session = request.session.get("usuario")
+    rol = request.session.get("rol")
+
+    user = Usuario.objects.get(usuario=usuario_session)
+
+    return render(request, "acerca_de_mi.html", {
+        "usuario": user.usuario,
+        "rol": rol,
+        "opciones": opciones.get(rol, [])
+    })
+    
+    
+def crear_usuario(request):
+
+    usuario_session = request.session.get("usuario")
+    rol = request.session.get("rol")
+
+    user = Usuario.objects.get(usuario=usuario_session)
+
+    if request.method == "POST":
+
+        form = UsuarioForm(request.POST)
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "✅ Usuario creado correctamente"
+            )
+
+            return redirect("core:listar_usuarios")
+
+    else:
+
+        form = UsuarioForm()
+
+    return render(request, "crear_usuario.html", {
+
+        "form": form,
+
+        # 🔥 BASE
+        "usuario": user.usuario,
+        "rol": rol,
+        "opciones": opciones.get(rol, [])
+
+    })
+    
+def listar_usuarios(request):
+
+    usuario_session = request.session.get("usuario")
+    rol = request.session.get("rol")
+
+    user = Usuario.objects.get(usuario=usuario_session)
+
+    usuarios = Usuario.objects.all()
+
+    return render(request, "listar_usuarios.html", {
+
+        "usuarios": usuarios,
+
+        # 🔥 BASE.HTML
+        "usuario": user.usuario,
+        "rol": rol,
+        "opciones": opciones.get(rol, [])
+
+    })
+    
+def editar_usuario(request, usuario_id):
+
+    usuario_session = request.session.get("usuario")
+    rol = request.session.get("rol")
+
+    user = Usuario.objects.get(usuario=usuario_session)
+
+    usuario_editar = get_object_or_404(
+        Usuario,
+        id=usuario_id
+    )
+
+    if request.method == "POST":
+
+        form = UsuarioForm(
+            request.POST,
+            instance=usuario_editar
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "✅ Usuario actualizado"
+            )
+
+            return redirect("core:listar_usuarios")
+
+    else:
+
+        form = UsuarioForm(instance=usuario_editar)
+
+    return render(request, "editar_usuario.html", {
+
+        "form": form,
+
+        "usuario": user.usuario,
+        "rol": rol,
+        "opciones": opciones.get(rol, [])
+
+    })
+    
+def eliminar_usuario(request, usuario_id):
+
+    usuario = get_object_or_404(
+        Usuario,
+        id=usuario_id
+    )
+
+    usuario.delete()
+
+    messages.success(
+        request,
+        "🗑️ Usuario eliminado"
+    )
+
+    return redirect("core:listar_usuarios")

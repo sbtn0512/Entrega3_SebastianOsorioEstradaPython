@@ -20,15 +20,31 @@
 
     <!-- 🔝 Banner -->
     <div id="topBar" class="d-flex justify-content-between align-items-center px-4 py-3">
-        <div>
-            🎮 Bienvenido, <span id="lbUsername">{{ usuario }}</span>
-        </div>
 
-        <!-- 🔥 Logout Django -->
-        <a href="{% url 'core:logout' %}" class="btn btn-sm" id="logoutBtn">
+    <!-- 👤 Usuario -->
+    <div>
+        🎮 Bienvenido, 
+        <span id="lbUsername">{{ usuario }}</span>
+    </div>
+
+    <!-- 🔘 Botones -->
+    <div class="d-flex gap-2">
+
+        <!-- 👨‍💻 Acerca de mí -->
+        <a href="{% url 'core:acerca_de_mi' %}" 
+           class="btn btn-outline-info btn-sm">
+            👨‍💻 Acerca de mí
+        </a>
+
+        <!-- 🚪 Logout -->
+        <a href="{% url 'core:logout' %}" 
+           class="btn btn-danger btn-sm">
             Cerrar sesión
         </a>
+
     </div>
+
+</div>
 
     <!-- 📋 Opciones -->
     <div class="container menu-container mt-4">

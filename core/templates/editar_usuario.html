@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-cyan">✏️ Editar Usuario</h3>
+
+        <a href="{% url 'core:listar_usuarios' %}" class="btn btn-secondary">
+            ← Volver
+        </a>
+    </div>
+
+    <div class="card bg-dark p-4 shadow-lg">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="row g-3">
+
+                <!-- Usuario -->
+                <div class="col-md-6">
+                    <label class="form-label text-cyan">
+                        Usuario
+                    </label>
+
+                    {{ form.usuario }}
+                </div>
+
+                <!-- Contraseña -->
+                <div class="col-md-6">
+                    <label class="form-label text-cyan">
+                        Contraseña
+                    </label>
+
+                    {{ form.contrasena }}
+                </div>
+
+                <!-- Rol -->
+                <div class="col-md-6">
+                    <label class="form-label text-cyan">
+                        Rol
+                    </label>
+
+                    {{ form.rol }}
+                </div>
+
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+
+                <button type="submit" class="btn btn-info">
+                    💾 Guardar cambios
+                </button>
+
+                <a href="{% url 'core:listar_usuarios' %}" class="btn btn-outline-light">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h4 class="text-info mb-4">
+        🎮 Juegos pendientes de aprobación
+    </h4>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info text-center">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if juegos %}
+
+    <div class="tabla-wrapper">
+
+        <table class="table table-dark tabla-gamer">
+
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Año</th>
+                    <th>Género</th>
+                    <th>Plataforma</th>
+                    <th>Online</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for juego in juegos %}
+
+                <tr>
+
+                    <td>🎮 {{ juego.nombre|title }}</td>
+                    <td>{{ juego.anio }}</td>
+                    <td>{{ juego.genero|title }}</td>
+                    <td>{{ juego.plataforma|title }}</td>
+
+                    <td>
+                        {% if juego.cuenta_online %}
+                            🌐 Sí
+                        {% else %}
+                            ❌ No
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        <button class="btn btn-info btn-sm"
+                            onclick="abrirModalAprobacion(
+                                {{ juego.id }},
+                                '{{ juego.nombre }}',
+                                '{{ juego.anio }}',
+                                '{{ juego.genero }}',
+                                '{{ juego.plataforma }}',
+                                '{{ juego.cuenta_online }}'
+                            )">
+
+                            Revisar
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-warning text-center">
+            No hay juegos pendientes
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block modal %}
+
+<div class="modal fade" id="modalAprobacion" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content custom-modal">
+
+            <div class="modal-header border-0">
+
+                <h5 class="modal-title text-info">
+                    🎮 Aprobar videojuego
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <form method="POST" id="formAprobacion">
+
+                {% csrf_token %}
+
+                <div class="modal-body">
+
+                    <div id="infoJuego" class="mb-3"></div>
+
+                    <label class="form-label">
+                        Precio
+                    </label>
+
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark text-info border-info">
+                            $
+                        </span>
+
+                        <input type="text"
+                               id="inputPrecio"
+                               name="precio"
+                               class="form-control"
+                               placeholder="Ej: 150.000"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0">
+
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        Aprobar
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+function abrirModalAprobacion(
+    id,
+    nombre,
+    anio,
+    genero,
+    plataforma,
+    online
+) {
+
+    document.getElementById("infoJuego").innerHTML = `
+        <b>Juego:</b> ${nombre}<br>
+        <b>Año:</b> ${anio}<br>
+        <b>Género:</b> ${genero}<br>
+        <b>Plataforma:</b> ${plataforma}<br>
+        <b>Online:</b> ${online === 'True' ? '🌐 Sí' : '❌ No'}
+    `;
+
+    document.getElementById("formAprobacion").action =
+        `/aprobar-juego/${id}/`;
+
+    const modal = new bootstrap.Modal(
+        document.getElementById('modalAprobacion')
+    );
+
+    modal.show();
+}
+
+</script>
+<script>
+const inputPrecio = document.getElementById("inputPrecio");
+
+inputPrecio.addEventListener("input", function(e) {
+
+    // quitar todo lo que no sea número
+    let valor = this.value.replace(/\D/g, "");
+
+    // convertir a formato colombiano
+    valor = Number(valor).toLocaleString("es-CO");
+
+    this.value = valor;
+});
+</script>
+
+{% endblock %}

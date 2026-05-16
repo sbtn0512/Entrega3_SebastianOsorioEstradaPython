@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h4 class="text-info mb-4 text-center">
+    👤 Crear usuario
+</h4>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <label class="form-label text-cyan">
+                Usuario
+            </label>
+
+            {{ form.usuario }}
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label text-cyan">
+                Contraseña
+            </label>
+
+            {{ form.clave }}
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label text-cyan">
+                Rol
+            </label>
+
+            {{ form.rol }}
+        </div>
+
+    </div>
+
+    <!-- 🔥 BOTONES -->
+    <div class="mt-4 d-flex gap-2">
+
+        <button type="submit" class="btn btn-info">
+            💾 Guardar cambios
+        </button>
+
+        <a href="{% url 'core:listar_usuarios' %}"
+           class="btn btn-outline-light">
+            Cancelar
+        </a>
+
+    </div>
+
+</form>
+
+{% endblock %}

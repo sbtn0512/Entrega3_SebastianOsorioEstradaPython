@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% load humanize %}
+
+{% block content %}
+
+<h4 class="text-cyan text-center mb-4">
+    📊 Estadísticas del inventario
+</h4>
+
+<div class="row g-4">
+
+    <!-- TOTAL JUEGOS -->
+    <div class="col-md-4">
+        <div class="card bg-dark text-center p-3">
+            <h6>Total juegos</h6>
+
+            <h3 class="text-cyan">
+                {{ total_juegos }}
+            </h3>
+        </div>
+    </div>
+
+    <!-- TOTAL STOCK -->
+    <div class="col-md-4">
+        <div class="card bg-dark text-center p-3">
+            <h6>Total stock</h6>
+
+            <h3 class="text-cyan">
+                {{ total_stock }}
+            </h3>
+        </div>
+    </div>
+
+    <!-- VALOR INVENTARIO -->
+    <div class="col-md-4">
+        <div class="card bg-dark text-center p-3">
+            <h6>Valor inventario</h6>
+
+            <h3 class="text-cyan">
+                ${{ valor_inventario|intcomma }}
+            </h3>
+        </div>
+    </div>
+
+    <!-- ONLINE -->
+    <div class="col-md-6">
+        <div class="card bg-dark text-center p-3">
+            <h6>🌐 Juegos con online</h6>
+
+            <h4 class="text-success">
+                {{ juegos_online }}
+            </h4>
+        </div>
+    </div>
+
+    <!-- OFFLINE -->
+    <div class="col-md-6">
+        <div class="card bg-dark text-center p-3">
+            <h6>🎮 Juegos sin online</h6>
+
+            <h4 class="text-danger">
+                {{ juegos_offline }}
+            </h4>
+        </div>
+    </div>
+
+    <!-- ACORDEÓN -->
+    <div class="col-12">
+
+        <div class="accordion" id="accordionGeneros">
+
+            {% for genero, juegos_genero in generos.items %}
+
+            <div class="accordion-item bg-dark border-secondary">
+
+                <h2 class="accordion-header">
+
+                    <button
+                        class="accordion-button collapsed bg-dark text-cyan"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#genero{{ forloop.counter }}"
+                    >
+
+                        {{ genero|title }}
+                        ({{ juegos_genero|length }})
+
+                    </button>
+
+                </h2>
+
+                <div
+                    id="genero{{ forloop.counter }}"
+                    class="accordion-collapse collapse"
+                >
+
+                    <div class="accordion-body">
+
+                        <ul class="list-group">
+
+                            {% for juego in juegos_genero %}
+
+                            <li class="list-group-item">
+
+                                🎮 {{ juego.nombre|title }}
+
+                                <span class="badge bg-info text-dark ms-2">
+
+                                    Stock:
+                                    {{ juego.existencias }}
+
+                                </span>
+
+                            </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock content %}
