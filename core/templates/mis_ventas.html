@@ -49,7 +49,7 @@
                     {% if juego.aprobado %}
                         <button 
                             class="btn btn-gamer btn-sm"
-                            onclick="abrirModalVenta({{ juego.id }}, '{{ juego.nombre }}', {{ juego.precio }})">
+                            onclick="abrirModalVenta({{ juego.id }}, '{{ juego.nombre }}', {{ juego.precio|stringformat:'i' }})">
                             Vender
                         </button>
                     {% else %}

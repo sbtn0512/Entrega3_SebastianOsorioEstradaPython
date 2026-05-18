@@ -162,7 +162,7 @@ def alquilar_juegos(request):
 
     juegos = Videojuego.objects.all()
     for juego in juegos:
-        juego.precio_dia = round(juego.precio * 0.05)
+        juego.precio_dia = int(juego.precio * 0.05)
 
     if tipo and valor:
         if tipo == "nombre":
@@ -201,7 +201,6 @@ def confirmar_alquiler(request, juego_id, dias):
 
     # 💰 calcular total
     total = int(dias * (juego.precio * 0.05))
-
     # 🔻 descontar inventario
     juego.existencias -= 1
     juego.save()

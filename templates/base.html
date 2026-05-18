@@ -86,7 +86,7 @@
 let modalVenta = null;
 
 function abrirModalVenta(id, nombre, precio) {
-
+    precio = parseInt(precio);
     const precioFinal = Math.floor(precio * 0.85)
         .toLocaleString("es-CO");
 
