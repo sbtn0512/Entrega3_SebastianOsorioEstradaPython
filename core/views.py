@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from functools import wraps
 from .models import Usuario, Videojuego
 from django.contrib import messages
 from .forms import CrearJuegoForm, UsuarioForm
@@ -25,6 +26,18 @@ opciones = {
      ]
 }
 
+def login_requerido(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if not request.session.get("usuario"):
+            return redirect("core:login")
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
+
+
 def login_view(request):
     if request.method == "POST":
         usuario = request.POST.get("usuario").lower()
@@ -46,6 +59,7 @@ def login_view(request):
 
     return render(request, "login.html")
 
+@login_requerido
 def menu_view(request):
     usuario = request.session.get("usuario")
     rol = request.session.get("rol")
@@ -63,6 +77,7 @@ def logout_view(request):
     request.session.flush()
     return redirect("core:login")
 
+@login_requerido
 def vender_juego(request):
     usuario = request.session.get("usuario")
     user = Usuario.objects.get(usuario=usuario)
@@ -101,7 +116,7 @@ def vender_juego(request):
         "opciones": opciones.get(rol, [])
     })
 
-
+@login_requerido
 def mis_ventas(request):
     usuario_session = request.session.get("usuario")
     user = Usuario.objects.get(usuario=usuario_session)
@@ -124,7 +139,8 @@ def mis_ventas(request):
         "rol": rol,
         "opciones": opciones.get(rol, [])
     })
-    
+  
+@login_requerido  
 def aceptar_venta(request, juego_id):
     usuario_session = request.session.get("usuario")
     user = Usuario.objects.get(usuario=usuario_session)
@@ -151,7 +167,7 @@ def aceptar_venta(request, juego_id):
         messages.error(request, "❌ El juego aún no ha sido aprobado")
 
     return redirect("core:ventas")
-
+@login_requerido
 def alquilar_juegos(request):
     usuario_session = request.session.get("usuario")
     user = Usuario.objects.get(usuario=usuario_session)
@@ -191,6 +207,7 @@ def alquilar_juegos(request):
         "opciones": opciones.get(rol, [])
     })
     
+@login_requerido  
 def confirmar_alquiler(request, juego_id, dias):
 
     juego = Videojuego.objects.get(id=juego_id)
@@ -209,6 +226,7 @@ def confirmar_alquiler(request, juego_id, dias):
 
     return redirect("core:alquilar")
 
+@login_requerido
 def comprar_juego(request):
     usuario_session = request.session.get("usuario")
     user = Usuario.objects.get(usuario=usuario_session)
@@ -253,6 +271,7 @@ def comprar_juego(request):
         "opciones": opciones.get(rol, [])
     })
     
+@login_requerido    
 def aceptar_venta_juego(request, juego_id):
 
     juego = get_object_or_404(Videojuego, id=juego_id)
@@ -267,6 +286,7 @@ def aceptar_venta_juego(request, juego_id):
 
     return redirect("core:comprar")
 
+@login_requerido
 def aprobar_juegos(request):
 
     usuario_session = request.session.get("usuario")
@@ -283,6 +303,7 @@ def aprobar_juegos(request):
         "opciones": opciones.get(rol, [])
     })
     
+@login_requerido    
 def aprobar_juego(request, juego_id):    
 
     juego = get_object_or_404(Videojuego, id=juego_id)
@@ -310,6 +331,7 @@ def aprobar_juego(request, juego_id):
 
     return redirect("core:aprobar")
 
+@login_requerido
 def crear_juego(request):
 
     usuario_session = request.session.get("usuario")
@@ -355,7 +377,8 @@ def crear_juego(request):
         "rol": rol,
         "opciones": opciones.get(rol, [])
     })
-
+    
+@login_requerido
 def estadisticas(request):
 
     usuario_session = request.session.get("usuario")
@@ -402,6 +425,7 @@ def estadisticas(request):
         "generos": dict(generos),
     })
 
+@login_requerido
 def acerca_de_mi(request):
 
     usuario_session = request.session.get("usuario")
@@ -415,7 +439,7 @@ def acerca_de_mi(request):
         "opciones": opciones.get(rol, [])
     })
     
-    
+@login_requerido    
 def crear_usuario(request):
 
     usuario_session = request.session.get("usuario")
@@ -452,7 +476,8 @@ def crear_usuario(request):
         "opciones": opciones.get(rol, [])
 
     })
-    
+
+@login_requerido    
 def listar_usuarios(request):
 
     usuario_session = request.session.get("usuario")
@@ -473,6 +498,7 @@ def listar_usuarios(request):
 
     })
     
+@login_requerido    
 def editar_usuario(request, usuario_id):
 
     usuario_session = request.session.get("usuario")
@@ -516,7 +542,8 @@ def editar_usuario(request, usuario_id):
         "opciones": opciones.get(rol, [])
 
     })
-    
+
+@login_requerido    
 def eliminar_usuario(request, usuario_id):
 
     usuario = get_object_or_404(
